@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/auth_service.dart';
+import '../formatters/rut_formatter.dart';
 import 'home_chofer_screen.dart';
+import 'home_admin_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -34,10 +37,17 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _navigateToHome() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const HomeChoferScreen()),
-    );
+    if (AuthService.esAdmin) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeAdminScreen()),
+      );
+    } else {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeChoferScreen()),
+      );
+    }
   }
 
   Future<void> _login() async {
@@ -55,6 +65,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (exito) {
+      // El endpoint /login/chofer ya solo retorna choferes, no necesita verificación extra
       _navigateToHome();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -93,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Inicia sesion como chofer/conductor',
+                    'Inicia sesión como chofer o administrador',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Colors.grey,
                     ),
@@ -101,6 +112,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 40),
                   TextFormField(
                     controller: _rutController,
+                    inputFormatters: [RutFormatter()],
+                    keyboardType: TextInputType.text,
                     decoration: const InputDecoration(
                       labelText: 'RUT',
                       hintText: '12.345.678-9',
@@ -119,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
-                      labelText: 'Contrasena',
+                      labelText: 'Contraseña',
                       prefixIcon: const Icon(Icons.lock_outlined),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
@@ -133,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Ingresa tu contrasena';
+                        return 'Ingresa tu contraseña';
                       }
                       return null;
                     },
@@ -154,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             )
                           : const Text(
-                              'Iniciar Sesion',
+                              'Iniciar Sesión',
                               style: TextStyle(fontSize: 16),
                             ),
                     ),

@@ -1,13 +1,18 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/api_config.dart';
+import '../screens/login_screen.dart';
 
 class AuthService {
   static String? _token;
   static Map<String, dynamic>? _usuario;
   static String? _passwordLocal;
+  static bool _manejandoSesionExpirada = false;
+
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
   /// Hashea una contraseña con SHA-256 usando la misma clave que QR HMAC.
   static String _hashPassword(String password) {
@@ -18,6 +23,8 @@ class AuthService {
   static String? get token => _token;
   static Map<String, dynamic>? get usuario => _usuario;
   static bool get isLoggedIn => _token != null;
+  static bool get esChofer => _usuario?['tipo_usuario'] == 'chofer';
+  static bool get esAdmin => _usuario?['tipo_usuario'] == 'admin';
 
   static Map<String, String> get authHeaders => {
     'Content-Type': 'application/json',
@@ -37,7 +44,7 @@ class AuthService {
   static Future<bool> login(String rut, String password) async {
     try {
       final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}/api/login'),
+        Uri.parse('${ApiConfig.baseUrl}/api/login/chofer'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'rut': rut, 'password': password}),
       ).timeout(const Duration(seconds: 10));
@@ -58,7 +65,9 @@ class AuthService {
     }
   }
 
+  /// Logout local + best-effort invalidar session_id en el backend.
   static Future<void> logout() async {
+    final tokenAnterior = _token;
     _token = null;
     _usuario = null;
     _passwordLocal = null;
@@ -66,6 +75,66 @@ class AuthService {
     await prefs.remove('token');
     await prefs.remove('usuario');
     await prefs.remove('password_local');
+
+    if (tokenAnterior != null) {
+      try {
+        await http.post(
+          Uri.parse('${ApiConfig.baseUrl}/api/logout'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $tokenAnterior',
+          },
+        ).timeout(const Duration(seconds: 5));
+      } catch (_) {
+        // Best-effort
+      }
+    }
+  }
+
+  /// Lee el campo `codigo` de un body 401 del backend (null si no viene).
+  static String? codigo401(http.Response response) {
+    try {
+      final data = jsonDecode(response.body);
+      if (data is Map<String, dynamic>) {
+        final codigo = data['codigo'];
+        if (codigo is String) return codigo;
+      }
+    } catch (_) {
+      // Body no-JSON: sin código
+    }
+    return null;
+  }
+
+  static String _mensajeParaSesion(String? codigo) {
+    if (codigo == 'sesion_reemplazada') {
+      return 'Sesión iniciada en otro dispositivo';
+    }
+    // token_expirado / token_antiguo / token_invalido / sin código
+    return 'Tu sesión expiró. Inicia sesión nuevamente.';
+  }
+
+  /// Cierra sesión local, vuelve al LoginScreen y avisa la causa real del 401.
+  static Future<void> onSesionExpirada({String? codigo}) async {
+    if (_manejandoSesionExpirada) return;
+    _manejandoSesionExpirada = true;
+    try {
+      await logout();
+      final estado = navigatorKey.currentState;
+      if (estado != null) {
+        ScaffoldMessenger.of(estado.context).showSnackBar(
+          SnackBar(
+            content: Text(_mensajeParaSesion(codigo)),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        await estado.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const LoginScreen()),
+          (route) => false,
+        );
+      }
+    } finally {
+      _manejandoSesionExpirada = false;
+    }
   }
 
   static Future<void> _saveToLocal() async {

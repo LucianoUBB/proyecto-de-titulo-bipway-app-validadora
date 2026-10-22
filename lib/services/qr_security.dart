@@ -23,7 +23,7 @@ class QrSecurity {
   static QrVerificationResult verificarQr(String qrData) {
     final partes = qrData.split('|');
 
-    // Formato nuevo firmado: BipWay|{rut}|T{ts}|{firma} (4 partes)
+    // Formato nuevo firmado: BipWay|{user_id}|T{ts}|{firma} (4 partes)
     if (partes.length == 4 && partes[0] == 'BipWay') {
       final datos = '${partes[0]}|${partes[1]}|${partes[2]}';
       final firma = partes[3];
@@ -35,41 +35,53 @@ class QrSecurity {
         );
       }
 
-      final timestamp = int.tryParse(partes[2].replaceFirst('T', ''));
-      if (timestamp != null) {
-        final ahora = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-        if ((ahora - timestamp) > _expirationSeconds) {
+      final timestampStr = partes[2].replaceFirst('T', '');
+      try {
+        final timestamp = DateTime.parse(timestampStr).toUtc();
+        final ahora = DateTime.now().toUtc();
+        if (ahora.difference(timestamp).inSeconds > _expirationSeconds) {
           return QrVerificationResult(
             valido: false,
             mensaje: 'QR expirado',
           );
         }
+      } catch (_) {
+        return QrVerificationResult(
+          valido: false,
+          mensaje: 'QR con timestamp inválido',
+        );
       }
 
       return QrVerificationResult(
         valido: true,
-        rut: partes[1],
+        userId: int.tryParse(partes[1]),
         esSimulacion: false,
         firmado: true,
       );
     }
 
-    // Formato legacy sin firma: BipWay|{rut}|T{ts} (3 partes)
+    // Formato legacy sin firma: BipWay|{user_id}|T{ts} (3 partes)
     if (partes.length == 3 && partes[0] == 'BipWay') {
-      final timestamp = int.tryParse(partes[2].replaceFirst('T', ''));
-      if (timestamp != null) {
-        final ahora = DateTime.now().millisecondsSinceEpoch ~/ 1000;
-        if ((ahora - timestamp) > _expirationSeconds) {
+      final timestampStr = partes[2].replaceFirst('T', '');
+      try {
+        final timestamp = DateTime.parse(timestampStr).toUtc();
+        final ahora = DateTime.now().toUtc();
+        if (ahora.difference(timestamp).inSeconds > _expirationSeconds) {
           return QrVerificationResult(
             valido: false,
             mensaje: 'QR expirado',
           );
         }
+      } catch (_) {
+        return QrVerificationResult(
+          valido: false,
+          mensaje: 'QR con timestamp inválido',
+        );
       }
 
       return QrVerificationResult(
         valido: true,
-        rut: partes[1],
+        userId: int.tryParse(partes[1]),
         esSimulacion: false,
         firmado: false,
       );
@@ -96,7 +108,7 @@ class QrSecurity {
 
       return QrVerificationResult(
         valido: true,
-        rut: '11.111.111-1',
+        userId: 1,
         esSimulacion: true,
         nodoSimulacion: nodo,
         firmado: true,
@@ -113,7 +125,7 @@ class QrSecurity {
 
       return QrVerificationResult(
         valido: true,
-        rut: '11.111.111-1',
+        userId: 1,
         esSimulacion: true,
         nodoSimulacion: nodo,
         firmado: false,
@@ -130,7 +142,7 @@ class QrSecurity {
 class QrVerificationResult {
   final bool valido;
   final String? mensaje;
-  final String? rut;
+  final int? userId;
   final bool esSimulacion;
   final int? nodoSimulacion;
   final bool firmado;
@@ -138,7 +150,7 @@ class QrVerificationResult {
   QrVerificationResult({
     required this.valido,
     this.mensaje,
-    this.rut,
+    this.userId,
     this.esSimulacion = false,
     this.nodoSimulacion,
     this.firmado = false,

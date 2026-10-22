@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:geolocator/geolocator.dart';
 import '../services/chofer_service.dart';
 import '../services/auth_service.dart';
+import '../services/feedback_service.dart';
 import '../services/qr_security.dart';
 
 /// Pantalla del validador para leer QR del pasajero.
@@ -13,12 +14,14 @@ class QrReaderScreen extends StatefulWidget {
   final int busId;
   final int rutaId;
   final String direccion;
+  final int? nodoActual;
 
   const QrReaderScreen({
     super.key,
     required this.busId,
     required this.rutaId,
     required this.direccion,
+    this.nodoActual,
   });
 
   @override
@@ -41,7 +44,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
   IconData _statusIcon = Icons.qr_code_scanner;
 
   // Detección de duplicados
-  final Map<String, DateTime> _ultimosEscaneos = {};
+  final Map<int, DateTime> _ultimosEscaneos = {};
 
   @override
   void initState() {
@@ -108,8 +111,8 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
       return;
     }
 
-    final rutPasajero = verificacion.rut;
-    if (rutPasajero == null) {
+    final userId = verificacion.userId;
+    if (userId == null) {
       _mostrarResultado('QR no reconocido', Colors.red, Icons.error);
       return;
     }
@@ -117,18 +120,18 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
     final esSimulacion = verificacion.esSimulacion;
     final nodoSimulacion = verificacion.nodoSimulacion;
 
-    // Detectar duplicado: mismo RUT en los últimos 10 segundos
+    // Detectar duplicado: mismo user_id en los últimos 10 segundos
     final ahora = DateTime.now();
-    final ultimaVez = _ultimosEscaneos[rutPasajero];
+    final ultimaVez = _ultimosEscaneos[userId];
     if (ultimaVez != null && ahora.difference(ultimaVez).inSeconds < 10) {
       _mostrarResultado(
-        '$rutPasajero — Escaneo duplicado ignorado',
+        'ID $userId — Escaneo duplicado ignorado',
         Colors.grey,
         Icons.block,
       );
       return;
     }
-    _ultimosEscaneos[rutPasajero] = ahora;
+    _ultimosEscaneos[userId] = ahora;
 
     // Obtener GPS
     Position? posicion;
@@ -143,29 +146,40 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
     final longitud = posicion?.longitude ?? -72.1034;
 
     // Auto-detectar: verificar si el pasajero tiene viaje activo
-    final tieneViajeActivo = await ChoferService.verificarViajeActivo(rutPasajero: rutPasajero);
+    final tieneViajeActivo = await ChoferService.verificarViajeActivo(userIdPasajero: userId);
 
     Map<String, dynamic> resultado;
 
     if (tieneViajeActivo) {
       // BAJADA
       if (esSimulacion && nodoSimulacion != null) {
-        resultado = await ChoferService.simularBajada(rutPasajero: rutPasajero, tramoBajada: nodoSimulacion);
+        resultado = await ChoferService.simularBajada(
+          userIdPasajero: userId,
+          tramoBajada: nodoSimulacion,
+          busId: widget.busId,
+          direccion: widget.direccion,
+        );
       } else {
         resultado = await ChoferService.registrarBajada(
-          rutPasajero: rutPasajero,
+          userIdPasajero: userId,
           latitud: latitud,
           longitud: longitud,
+          busId: widget.busId,
+          direccion: widget.direccion,
+          nodo: widget.nodoActual,
         );
       }
 
       if (resultado['exito'] == true) {
+        await FeedbackService.exito();
         _mostrarResultado(
-          'BAJADA: $rutPasajero — \$${resultado['tarifa'] ?? '-'}',
+          'BAJADA: ID $userId — \$${resultado['tarifa'] ?? '-'}',
           Colors.orange,
           Icons.check_circle,
         );
+        ChoferService.notificarEscaneo(userId);
       } else {
+        await FeedbackService.rechazo();
         _mostrarResultado(resultado['mensaje'] ?? 'Error en bajada', Colors.red, Icons.error);
       }
     } else {
@@ -175,12 +189,12 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
           busId: widget.busId,
           rutaId: widget.rutaId,
           direccion: widget.direccion,
-          rutPasajero: rutPasajero,
+          userIdPasajero: userId,
           tramoSubida: nodoSimulacion,
         );
       } else {
         resultado = await ChoferService.registrarSubida(
-          rutPasajero: rutPasajero,
+          userIdPasajero: userId,
           busId: widget.busId,
           rutaId: widget.rutaId,
           direccion: widget.direccion,
@@ -190,12 +204,15 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
       }
 
       if (resultado['exito'] == true) {
+        await FeedbackService.exito();
         _mostrarResultado(
-          'SUBIDA: $rutPasajero — Tramo ${resultado['tramo_subida'] ?? '-'}',
+          'SUBIDA: ID $userId — Tramo ${resultado['tramo_subida'] ?? '-'}',
           Colors.green,
           Icons.check_circle,
         );
+        ChoferService.notificarEscaneo(userId);
       } else {
+        await FeedbackService.rechazo();
         _mostrarResultado(resultado['mensaje'] ?? 'Error en subida', Colors.red, Icons.error);
       }
     }
@@ -394,9 +411,15 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
                           SizedBox(
                             width: double.infinity,
                             height: double.infinity,
-                            child: MobileScanner(
-                              controller: _cameraController!,
-                              onDetect: _onDetect,
+                            // Espejo horizontal: la cámara frontal se siente "al revés"
+                            // sin flip; la detección QR no se ve afectada (solo el preview).
+                            child: Transform(
+                              alignment: Alignment.center,
+                              transform: Matrix4.diagonal3Values(-1.0, 1.0, 1.0),
+                              child: MobileScanner(
+                                controller: _cameraController!,
+                                onDetect: _onDetect,
+                              ),
                             ),
                           ),
                           // Marco de escaneo
@@ -447,22 +470,6 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
                                       ),
                                     ],
                                   ],
-                                ),
-                              ),
-                            ),
-                          // Texto inferior
-                          if (!_enCooldown)
-                            Positioned(
-                              bottom: 16,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.black54,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: const Text(
-                                  'Apunta al QR del pasajero',
-                                  style: TextStyle(color: Colors.white, fontSize: 14),
                                 ),
                               ),
                             ),

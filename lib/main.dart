@@ -3,6 +3,7 @@ import 'services/auth_service.dart';
 import 'services/paso_nodo_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_chofer_screen.dart';
+import 'screens/home_admin_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,6 +20,7 @@ class ValidadorApp extends StatelessWidget {
     return MaterialApp(
       title: 'BipWay Validador',
       debugShowCheckedModeBanner: false,
+      navigatorKey: AuthService.navigatorKey,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF1565C0),
@@ -40,7 +42,13 @@ class ValidadorApp extends StatelessWidget {
           ),
         ),
       ),
-      home: AuthService.isLoggedIn ? const HomeChoferScreen() : const LoginScreen(),
+      home: AuthService.isLoggedIn
+          ? (AuthService.esAdmin
+              ? const HomeAdminScreen()
+              : AuthService.esChofer
+                  ? const HomeChoferScreen()
+                  : const LoginScreen())
+          : const LoginScreen(),
     );
   }
 }

@@ -73,7 +73,7 @@ class NfcReaderService {
         return NfcReadResult(
           exito: true,
           mensaje: 'Tag BipWay leído',
-          rutPasajero: parts[1],
+          userId: int.tryParse(parts[1]),
           rawData: text,
         );
       }
@@ -94,13 +94,13 @@ class NfcReaderService {
 class NfcReadResult {
   final bool exito;
   final String mensaje;
-  final String? rutPasajero;
+  final int? userId;
   final String? rawData;
 
   NfcReadResult({
     required this.exito,
     required this.mensaje,
-    this.rutPasajero,
+    this.userId,
     this.rawData,
   });
 }
