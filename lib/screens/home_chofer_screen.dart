@@ -438,7 +438,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
         final validacion = _tripManager!.validarBajada(userId, nodoCheckOut);
         if (!validacion.permitido) {
           if (mounted) {
-            await FeedbackService.rechazo();
+            await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('RECHAZADO: ${validacion.mensaje}'),
@@ -467,7 +467,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
       final trip = _tripManager?.registrarBajada(userId, saldoActual: saldoActual);
       if (trip != null) {
         if (mounted) {
-          await FeedbackService.exito();
+          await FeedbackService.exito(texto: FeedbackService.vozBajada);
           final mensajeDeuda = trip.deudaPendiente != null
               ? ' — Deuda: \$${trip.deudaPendiente}'
               : '';
@@ -505,7 +505,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
       // Verificar baneo local (offline-first: la lista se descarga al iniciar jornada)
       if (_usuariosBaneados.contains(userId)) {
         if (mounted) {
-          await FeedbackService.rechazo();
+          await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('RECHAZADO: Usuario suspendido por deudas. Debe regularizar su cuenta.'),
@@ -525,7 +525,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
           final tieneDeuda = deudaResponse['tiene_deuda'] == true;
           if (tieneDeuda && mounted) {
             final montoDeuda = deudaResponse['monto_deuda'] ?? 0;
-            await FeedbackService.rechazo();
+            await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text('RECHAZADO: Debes \$$montoDeuda. Paga en efectivo para regularizar.'),
@@ -545,7 +545,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
       final tripSubida = _tripManager?.registrarSubida(userId);
 
       if (mounted) {
-        await FeedbackService.exito();
+        await FeedbackService.exito(texto: FeedbackService.vozSubida);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(

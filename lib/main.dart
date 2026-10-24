@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'services/auth_service.dart';
 import 'services/paso_nodo_service.dart';
+import 'services/tts_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_chofer_screen.dart';
 import 'screens/home_admin_screen.dart';
@@ -9,6 +10,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AuthService.init();
   PasoNodoService.initialize();
+  await TtsService.init();
   runApp(const ValidadorApp());
 }
 

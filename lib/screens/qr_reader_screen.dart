@@ -171,7 +171,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
       }
 
       if (resultado['exito'] == true) {
-        await FeedbackService.exito();
+        await FeedbackService.exito(texto: FeedbackService.vozBajada);
         _mostrarResultado(
           'BAJADA: ID $userId — \$${resultado['tarifa'] ?? '-'}',
           Colors.orange,
@@ -179,7 +179,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
         );
         ChoferService.notificarEscaneo(userId);
       } else {
-        await FeedbackService.rechazo();
+        await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
         _mostrarResultado(resultado['mensaje'] ?? 'Error en bajada', Colors.red, Icons.error);
       }
     } else {
@@ -204,7 +204,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
       }
 
       if (resultado['exito'] == true) {
-        await FeedbackService.exito();
+        await FeedbackService.exito(texto: FeedbackService.vozSubida);
         _mostrarResultado(
           'SUBIDA: ID $userId — Tramo ${resultado['tramo_subida'] ?? '-'}',
           Colors.green,
@@ -212,7 +212,7 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
         );
         ChoferService.notificarEscaneo(userId);
       } else {
-        await FeedbackService.rechazo();
+        await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
         _mostrarResultado(resultado['mensaje'] ?? 'Error en subida', Colors.red, Icons.error);
       }
     }
