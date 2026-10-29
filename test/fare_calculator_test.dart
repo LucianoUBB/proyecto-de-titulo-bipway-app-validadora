@@ -37,8 +37,8 @@ void main() {
       // Act
       final tarifa = calc.calcular(nodos);
 
-      // Assert: 1528 * 7.27 = 11108.56
-      expect(tarifa, 11108.56);
+      // Assert: 1528 * 7.27 = 11108.56 → techo 11109 (enteros)
+      expect(tarifa, 11109);
     });
 
     test('Viaje medio: 419 nodos (nodo 1 a 420)', () {
@@ -48,8 +48,8 @@ void main() {
       // Act
       final tarifa = calc.calcular(nodos);
 
-      // Assert: 419 * 7.27 = 3046.13
-      expect(tarifa, closeTo(3046.13, 0.01));
+      // Assert: 419 * 7.27 = 3046.13 → techo 3047 (enteros)
+      expect(tarifa, 3047);
     });
 
     test('Limite exacto: 109 nodos aplica tarifa minima', () {
@@ -70,8 +70,8 @@ void main() {
       // Act
       final tarifa = calc.calcular(nodos);
 
-      // Assert: 111 * 7.27 = 806.97 > 800
-      expect(tarifa, closeTo(806.97, 0.01));
+      // Assert: 111 * 7.27 = 806.97 → techo 807 (enteros)
+      expect(tarifa, 807);
     });
 
     test('Limite: 110 nodos aplica tarifa minima', () {
@@ -190,8 +190,8 @@ void main() {
       // Act
       final tarifa = calc.calcular(1528);
 
-      // Assert: 1528 * 7.27 = 11108.56
-      expect(tarifa, 11108.56);
+      // Assert: 1528 * 7.27 = 11108.56 → techo 11109 (enteros)
+      expect(tarifa, 11109);
     });
   });
 
@@ -247,15 +247,15 @@ void main() {
     });
 
     test('Muchos nodos abierto supera mínima', () {
-      // 15 nodos abierto × 58.18 = 872.70 > 800
+      // 15 nodos abierto × 58.18 = 872.70 → techo 873 (enteros)
       final tarifa = calc.calcularDiferenciado(List.filled(15, 'abierto'));
-      expect(tarifa, closeTo(872.70, 0.01));
+      expect(tarifa, 873);
     });
 
     test('Tipo desconocido usa precio abierto', () {
-      // 15 nodos con tipo desconocido → precio abierto
+      // 15 nodos con tipo desconocido → precio abierto → 873
       final tarifa = calc.calcularDiferenciado(List.filled(15, 'desconocido'));
-      expect(tarifa, closeTo(872.70, 0.01));
+      expect(tarifa, 873);
     });
   });
 
@@ -308,12 +308,12 @@ void main() {
     });
 
     test('Viaje largo: real > mínima → cobro extra = real - 800', () {
-      // 20 nodos abierto = 20 * 58.18 = 1163.60
+      // 20 nodos abierto = 20 * 58.18 = 1163.60 → techo 1164 (enteros)
       final tipos = List.filled(20, 'abierto');
       final real = calc.calcularDiferenciado(tipos);
       final dif = calc.calcularDiferencia(tipos, 800.0);
-      expect(real, closeTo(1163.60, 0.01));
-      expect(dif, closeTo(real - 800.0, 0.01));
+      expect(real, 1164);
+      expect(dif, real - 800);
     });
 
     test('Igual a lo cobrado → 0', () {

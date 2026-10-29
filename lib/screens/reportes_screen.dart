@@ -279,7 +279,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
               children: [
                 Expanded(child: _statCard('En curso', '${totales['viajes_en_curso']}', Icons.access_time, Colors.orange)),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Ingresos', '\$${totales['ingresos_totales']}', Icons.attach_money, Colors.purple)),
+                Expanded(child: _statCard('Ingresos', '\$${(totales['ingresos_totales'] ?? 0).toStringAsFixed(0)}', Icons.attach_money, Colors.purple)),
               ],
             ),
           ],
@@ -310,7 +310,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
               children: [
                 Expanded(child: _statCard('Total', '${recargas['total_recargas']}', Icons.receipt, Colors.blue)),
                 const SizedBox(width: 12),
-                Expanded(child: _statCard('Monto', '\$${recargas['monto_total']}', Icons.attach_money, Colors.green)),
+                Expanded(child: _statCard('Monto', '\$${(recargas['monto_total'] ?? 0).toStringAsFixed(0)}', Icons.attach_money, Colors.green)),
               ],
             ),
           ],
@@ -350,7 +350,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
                   Text('${dia['viajes']} viajes', style: const TextStyle(color: Colors.grey)),
                   const SizedBox(width: 16),
                   Text(
-                    '\$${dia['ingresos']}',
+                    '\$${(dia['ingresos'] ?? 0).toStringAsFixed(0)}',
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                   ),
                 ],
@@ -393,7 +393,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
                   Text('${ruta['viajes']} viajes', style: const TextStyle(color: Colors.grey)),
                   const SizedBox(width: 16),
                   Text(
-                    '\$${ruta['ingresos']}',
+                    '\$${(ruta['ingresos'] ?? 0).toStringAsFixed(0)}',
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                   ),
                 ],

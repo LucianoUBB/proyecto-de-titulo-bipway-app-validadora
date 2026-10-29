@@ -172,8 +172,9 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
 
       if (resultado['exito'] == true) {
         await FeedbackService.exito(texto: FeedbackService.vozBajada);
+        final tarifaBajada = resultado['tarifa'];
         _mostrarResultado(
-          'BAJADA: ID $userId — \$${resultado['tarifa'] ?? '-'}',
+          'BAJADA: ID $userId — \$${tarifaBajada is num ? tarifaBajada.toStringAsFixed(0) : tarifaBajada ?? '-'}',
           Colors.orange,
           Icons.check_circle,
         );

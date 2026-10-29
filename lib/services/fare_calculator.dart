@@ -48,18 +48,22 @@ class FareCalculator {
     );
   }
 
+  /// Entero con techo tras redondear a 3 decimales — paridad exacta con
+  /// `a_enteros` del backend (ej: 1.45→2, 1.5→2, 800.0→800).
+  static int aEnteros(double x) => ((x * 1000).round() / 1000).ceil();
+
   /// Calcular tarifa según número de nodos recorridos (legacy/plano)
-  /// Siempre aplica tarifa minima si el calculo es menor
-  double calcular(int nodosRecorridos) {
-    if (nodosRecorridos <= 0) return tarifaMinima;
+  /// Siempre aplica tarifa minima si el calculo es menor. Devuelve PESOS ENTEROS.
+  int calcular(int nodosRecorridos) {
+    if (nodosRecorridos <= 0) return aEnteros(tarifaMinima);
     final tarifa = nodosRecorridos * precioTramo;
-    return tarifa < tarifaMinima ? tarifaMinima : tarifa;
+    return aEnteros(tarifa < tarifaMinima ? tarifaMinima : tarifa);
   }
 
-  /// Calcular tarifa con precio diferenciado por tipo de nodo
+  /// Calcular tarifa con precio diferenciado por tipo de nodo (ENTEROS).
   /// [tiposNodos]: lista de tipos de nodo recorridos ("ciudad" o "abierto")
-  double calcularDiferenciado(List<String> tiposNodos) {
-    if (tiposNodos.isEmpty) return tarifaMinima;
+  int calcularDiferenciado(List<String> tiposNodos) {
+    if (tiposNodos.isEmpty) return aEnteros(tarifaMinima);
 
     double total = 0.0;
     for (final tipo in tiposNodos) {
@@ -70,19 +74,20 @@ class FareCalculator {
       }
     }
 
-    return total < tarifaMinima ? tarifaMinima : total;
+    return aEnteros(total < tarifaMinima ? tarifaMinima : total);
   }
 
-  /// Cobro extra en bajada: solo la diferencia vs lo cobrado en subida.
+  /// Cobro extra en bajada: solo la diferencia vs lo cobrado en subida (ENTEROS).
   /// Nunca negativo (sin devolución si la tarifa real < mínima).
-  double calcularDiferencia(List<String> tiposNodos, double montoYaCobrado) {
+  /// [montoYaCobrado] acepta int o double (subida guardada histórica).
+  int calcularDiferencia(List<String> tiposNodos, num montoYaCobrado) {
     final real = calcularDiferenciado(tiposNodos);
     final dif = real - montoYaCobrado;
-    return dif > 0 ? dif : 0.0;
+    return dif > 0 ? aEnteros(dif.toDouble()) : 0;
   }
 
-  /// Cobro de subida: siempre la tarifa mínima.
-  double get cobroSubida => tarifaMinima;
+  /// Cobro de subida: siempre la tarifa mínima (entero).
+  int get cobroSubida => aEnteros(tarifaMinima);
 
   /// Calcular tarifa basada en distancia total recorrida (en km)
   double calcularPorDistancia(double kmRecorridos) {

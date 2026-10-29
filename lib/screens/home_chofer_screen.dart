@@ -493,7 +493,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
             busId: _busId,
             direccion: _direccion,
             nodo: nodoActual?.orden,
-            montoCobradoSubida: trip.tarifaCobradaSubida,
+            montoCobradoSubida: trip.tarifaCobradaSubida.toDouble(),
           );
         } catch (_) {
           // Sin red — el viaje ya quedó registrado localmente
@@ -524,7 +524,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
         if (deudaResponse != null && deudaResponse['exito'] == true) {
           final tieneDeuda = deudaResponse['tiene_deuda'] == true;
           if (tieneDeuda && mounted) {
-            final montoDeuda = deudaResponse['monto_deuda'] ?? 0;
+            final montoDeuda = ((deudaResponse['monto_deuda'] ?? 0) as num).toStringAsFixed(0);
             await FeedbackService.rechazo(texto: FeedbackService.vozRechazado);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -975,7 +975,7 @@ class _HomeChoferScreenState extends State<HomeChoferScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Jornada cerrada - Recaudación: \$${result['recaudacion_total'] ?? 0}'),
+            content: Text('Jornada cerrada - Recaudación: \$${(result['recaudacion_total'] ?? 0).toStringAsFixed(0)}'),
             backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
           ),

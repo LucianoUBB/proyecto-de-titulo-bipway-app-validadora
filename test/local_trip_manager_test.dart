@@ -237,9 +237,9 @@ void main() {
       tracker2.verificarConPosicion(-36.740, -72.100);
       final bajada2 = manager2.registrarBajada(600);
 
-      // 15 nodos × $58.18 = $872.70 > $800 → tarifa real
+      // 15 nodos × $58.18 = $872.70 → techo 873 (enteros)
       expect(bajada2, isNotNull);
-      expect(bajada2!.tarifa, closeTo(872.70, 0.01));
+      expect(bajada2!.tarifa, 873);
       expect(bajada2.nodosRecorridos, 14);
     });
 
@@ -265,8 +265,9 @@ void main() {
       final bajada = manager.registrarBajada(700);
 
       expect(bajada, isNotNull);
-      expect(bajada!.tarifa, closeTo(989.06, 0.01));
-      expect(bajada.cobroExtra, closeTo(189.06, 0.01));
+      // 17 × 58.18 = 989.06 → techo 990; extra = 990 − 800 = 190 (enteros)
+      expect(bajada!.tarifa, 990);
+      expect(bajada.cobroExtra, 190);
 
       // 1→20: subida terminal (sin extra) → [1, 21) = 20 nodos × 58.18 = 1163.60
       final tracker2 = LocalNodeTracker();
@@ -284,7 +285,8 @@ void main() {
       final bajada2 = manager2.registrarBajada(701);
 
       expect(bajada2, isNotNull);
-      expect(bajada2!.tarifa, closeTo(1163.60, 0.01));
+      // 20 × 58.18 = 1163.60 → techo 1164 (enteros)
+      expect(bajada2!.tarifa, 1164);
     });
   });
 

@@ -458,15 +458,34 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const CrearPersonalScreen()),
-          ).then((_) => _cargarPersonal());
-        },
-        icon: const Icon(Icons.person_add),
-        label: const Text('Crear usuario'),
+      // Dos FABs apilados: "Agregar patente" encima de "Crear usuario"
+      // (el acceso a patentes estaba escondido en el menú ⋮).
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.extended(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BusesScreen()),
+              );
+            },
+            icon: const Icon(Icons.directions_bus_outlined),
+            label: const Text('Agregar patente'),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton.extended(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CrearPersonalScreen()),
+              ).then((_) => _cargarPersonal());
+            },
+            icon: const Icon(Icons.person_add),
+            label: const Text('Crear usuario'),
+          ),
+        ],
       ),
     );
   }

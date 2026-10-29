@@ -20,9 +20,9 @@ class LocalTrip {
   final DateTime fechaCheckIn;
   int? nodoCheckOut;
   DateTime? fechaCheckOut;
-  double? tarifa; // Tarifa real del viaje completo
-  double tarifaCobradaSubida; // Cobro inicial (TARIFA_MINIMA)
-  double? cobroExtra; // Diferencia cobrada en bajada
+  int? tarifa; // Tarifa real del viaje completo (PESOS ENTEROS)
+  int tarifaCobradaSubida; // Cobro inicial (TARIFA_MINIMA) — enteros
+  int? cobroExtra; // Diferencia cobrada en bajada — enteros
   int? nodosRecorridos;
   bool completado;
   String? deudaPendiente; // Monto de deuda generada si saldo insuficiente
@@ -35,7 +35,7 @@ class LocalTrip {
     this.nodoCheckOut,
     this.fechaCheckOut,
     this.tarifa,
-    this.tarifaCobradaSubida = 0.0,
+    this.tarifaCobradaSubida = 0,
     this.cobroExtra,
     this.nodosRecorridos,
     this.completado = false,
