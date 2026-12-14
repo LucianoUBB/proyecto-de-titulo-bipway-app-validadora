@@ -18,7 +18,6 @@ Aplicación tablet para choferes/conductores. **Lee** el QR del pasajero, regist
 - **SQLite (sqflite)** — Persistencia local offline
 - **mobile_scanner** — Lectura de códigos QR (cámara frontal)
 - **geolocator** — GPS para auto-detección de dirección
-- **flutter_tts** — Voz (TTS): anuncia "Subida/Bajada marcada" y "Rechazado" al escanear
 
 ## Requisitos previos
 
@@ -180,10 +179,6 @@ El sistema puede detectar automáticamente si el bus va en dirección IDA o VUEL
 - Nodo ≤ 90 → IDA
 - Nodo > 90 → VUELTA
 
-## Nota sobre NFC
-
-El código de lectura NFC (Kotlin nativo y servicios asociados) se desarrolló como **trabajo experimental** durante la tesis. **No forma parte de la versión final 1.1.0**: el flujo operativo oficial del validador es la lectura QR con la cámara frontal. Se conserva en el repositorio únicamente como registro de la investigación.
-
 ## Dispositivos testados
 
 | Dispositivo | Rol |
@@ -205,7 +200,6 @@ El código de lectura NFC (Kotlin nativo y servicios asociados) se desarrolló c
 | `connectivity_plus` | ^6.0.3 | Detección de red |
 | `shared_preferences` | ^2.2.0 | Persistencia de sesión |
 | `intl` | ^0.20.2 | Formateo |
-| `flutter_tts` | ^4.2.5 | Voz (TTS) de feedback al escanear |
 
 ## Tests
 

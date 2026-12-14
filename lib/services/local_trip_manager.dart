@@ -70,16 +70,12 @@ class LocalTripManager {
   String _direccion;
 
   LocalTripManager({
-    required LocalNodeTracker tracker,
-    required FareCalculator fareCalculator,
-    required int busId,
-    required int rutaId,
-    required String direccion,
-  })  : _tracker = tracker,
-        _fareCalculator = fareCalculator,
-        _busId = busId,
-        _rutaId = rutaId,
-        _direccion = direccion;
+    required this._tracker,
+    required this._fareCalculator,
+    required this._busId,
+    required this._rutaId,
+    required this._direccion,
+  });
 
   /// Dirección actual de la jornada
   String get direccion => _direccion;

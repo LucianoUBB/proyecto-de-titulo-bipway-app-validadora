@@ -31,7 +31,7 @@ class BusesAdminService {
         headers: _headers,
         body: jsonEncode({
           'patente': patente,
-          if (pasajeros != null) 'pasajeros': pasajeros,
+          'pasajeros': ?pasajeros,
         }),
       ).timeout(const Duration(seconds: 10));
       return jsonDecode(response.body);
@@ -50,8 +50,8 @@ class BusesAdminService {
         Uri.parse('$_baseUrl/api/admin/buses/$busId'),
         headers: _headers,
         body: jsonEncode({
-          if (patente != null) 'patente': patente,
-          if (pasajeros != null) 'pasajeros': pasajeros,
+          'patente': ?patente,
+          'pasajeros': ?pasajeros,
         }),
       ).timeout(const Duration(seconds: 10));
       return jsonDecode(response.body);

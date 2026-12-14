@@ -140,7 +140,10 @@ class _QrReaderScreenState extends State<QrReaderScreen> {
         desiredAccuracy: LocationAccuracy.high,
         timeLimit: const Duration(seconds: 10),
       );
-    } catch (e) {}
+    } catch (e) {
+      // GPS no disponible: se usan coordenadas por defecto
+      debugPrint('GPS no disponible: $e');
+    }
 
     final latitud = posicion?.latitude ?? -36.6067;
     final longitud = posicion?.longitude ?? -72.1034;

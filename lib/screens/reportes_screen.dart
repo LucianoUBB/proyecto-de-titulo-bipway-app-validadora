@@ -90,7 +90,7 @@ class _ReportesScreenState extends State<ReportesScreen> {
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Error al descargar PDF'),
+            content: Text('No se guardó el PDF (cancelado o con error)'),
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),

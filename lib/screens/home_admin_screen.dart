@@ -26,6 +26,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   List<dynamic> _personal = [];
   List<dynamic> _personalFiltrado = [];
   bool _isLoading = true;
+  bool _accionesAbiertas = false;
   Timer? _refreshTimer;
   final _buscadorController = TextEditingController();
 
@@ -137,6 +138,25 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Future<void> _cerrarSesion() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Cerrar Sesión'),
+        content: const Text('¿Estás seguro de cerrar sesión?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Cerrar Sesión'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+
     await AuthService.logout();
     if (mounted) {
       Navigator.pushAndRemoveUntil(
@@ -175,45 +195,6 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
       appBar: AppBar(
         title: const Text('Administración BipWay'),
         actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            tooltip: 'Herramientas de administración',
-            onSelected: (value) {
-              if (value == 'reportes') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ReportesScreen()),
-                );
-              } else if (value == 'buses') {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const BusesScreen()),
-                );
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'reportes',
-                child: Row(
-                  children: [
-                    Icon(Icons.analytics_outlined, size: 18),
-                    SizedBox(width: 8),
-                    Text('Reportes'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem(
-                value: 'buses',
-                child: Row(
-                  children: [
-                    Icon(Icons.directions_bus_outlined, size: 18),
-                    SizedBox(width: 8),
-                    Text('Buses / Patentes'),
-                  ],
-                ),
-              ),
-            ],
-          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Cerrar sesión',
@@ -458,35 +439,79 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           ),
         ],
       ),
-      // Dos FABs apilados: "Agregar patente" encima de "Crear usuario"
-      // (el acceso a patentes estaba escondido en el menú ⋮).
+      // FAB "+" desplegable: Reportes · Crear usuario · Agregar patente
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.push(
+          if (_accionesAbiertas) ...[
+            _accionRapida(
+              icon: Icons.analytics_outlined,
+              label: 'Reportes',
+              onTap: () => Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const BusesScreen()),
-              );
-            },
-            icon: const Icon(Icons.directions_bus_outlined),
-            label: const Text('Agregar patente'),
-          ),
-          const SizedBox(height: 12),
-          FloatingActionButton.extended(
-            onPressed: () {
-              Navigator.push(
+                MaterialPageRoute(builder: (_) => const ReportesScreen()),
+              ),
+            ),
+            const SizedBox(height: 10),
+            _accionRapida(
+              icon: Icons.person_add,
+              label: 'Crear usuario',
+              onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const CrearPersonalScreen()),
-              ).then((_) => _cargarPersonal());
-            },
-            icon: const Icon(Icons.person_add),
-            label: const Text('Crear usuario'),
+              ).then((_) => _cargarPersonal()),
+            ),
+            const SizedBox(height: 10),
+            _accionRapida(
+              icon: Icons.directions_bus_outlined,
+              label: 'Agregar patente',
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BusesScreen()),
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+          FloatingActionButton(
+            onPressed: () =>
+                setState(() => _accionesAbiertas = !_accionesAbiertas),
+            tooltip: 'Acciones',
+            child: Icon(_accionesAbiertas ? Icons.close : Icons.add),
           ),
         ],
       ),
+    );
+  }
+
+  // Entrada del menú desplegable del FAB "+"
+  Widget _accionRapida({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4)],
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
+        ),
+        const SizedBox(width: 8),
+        FloatingActionButton.small(
+          heroTag: label,
+          onPressed: onTap,
+          child: Icon(icon, size: 20),
+        ),
+      ],
     );
   }
 }

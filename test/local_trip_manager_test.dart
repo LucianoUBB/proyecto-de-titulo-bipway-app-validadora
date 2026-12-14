@@ -91,9 +91,8 @@ void main() {
       expect(bajada.nodoCheckOut, 5);
       expect(bajada.nodosRecorridos, 4); // |5-1| = 4
 
-      // Rango [1, 5) = nodos 1,2,3,4 = 4 nodos ciudad
-      // Tarifa: 4 × $7.27 = $29.08 < $800 → aplica mínima
-      expect(bajada.tarifa, 800.0);
+      // Rango [1, 5) = nodos 1,2,3,4 = 4 nodos ciudad = 0.5 km ≤ 10 → mínima
+      expect(bajada.tarifa, 2000);
       expect(manager.tieneViajeActivo(100), false);
     });
 
@@ -114,9 +113,8 @@ void main() {
       expect(bajada!.nodoCheckOut, 9);
       expect(bajada.nodosRecorridos, 8); // |9-1| = 8
 
-      // Rango [1, 9) = nodos 1,2,3,4 (ciudad) + 5,6,7,8 (abierto)
-      // Tarifa: 4×7.27 + 4×58.18 = 29.08 + 232.72 = 261.80 < 800 → mínima
-      expect(bajada.tarifa, 800.0);
+      // Rango [1, 9) = 4 ciudad + 4 abierto = 4.5 km ≤ 10 → mínima
+      expect(bajada.tarifa, 2000);
     });
 
     test('Subida nodo 4 → Bajada nodo 10: mostly abierto, aplica mínima', () {
@@ -136,9 +134,8 @@ void main() {
       expect(bajada!.nodoCheckOut, 10);
       expect(bajada.nodosRecorridos, 6); // |10-4| = 6
 
-      // Rango [4, 10) = nodos 4(ciudad),5,6,7,8(abierto),9(ciudad)
-      // Tarifa: 1×7.27 + 4×58.18 + 1×7.27 = 7.27 + 232.72 + 7.27 = 247.26 < 800 → mínima
-      expect(bajada.tarifa, 800.0);
+      // Rango [4, 10) = 2 ciudad + 4 abierto = 4.25 km ≤ 10 → mínima
+      expect(bajada.tarifa, 2000);
     });
   });
 
@@ -162,16 +159,8 @@ void main() {
       expect(bajada, isNotNull);
 
       // Rango [1, 10) = 9 nodos:
-      // nodos 1,2,3,4 = ciudad (4 × 7.27 = 29.08)
-      // nodos 5,6,7,8 = abierto (4 × 58.18 = 232.72)
-      // nodo 9 = ciudad (1 × 7.27 = 7.27)
-      // Total: ~269 < 800 → mínima
-      //
-      // Para superar mínima necesitamos más nodos abierto.
-      // Repetir viaje ida y vuelta varias veces...
-      // Pero LocalTripManager solo maneja UN viaje por pasajero.
-      // Verificamos que al menos la tarifa es correcta:
-      expect(bajada!.tarifa, 800.0); // viaje corto < 800 → mínima → mínima
+      // Rango [1, 10) = 5 ciudad + 4 abierto = 4.625 km ≤ 10 → mínima
+      expect(bajada!.tarifa, 2000); // viaje corto en el tramo de la mínima
       expect(bajada.nodosRecorridos, 9);
     });
 
@@ -208,9 +197,9 @@ void main() {
       tracker.verificarConPosicion(-36.609, -72.100);
       final bajada = manager.registrarBajada(500);
 
-      // Assert: 9 nodos × $58.18 = $523.62 < $800 → mínima
+      // Assert: 9 km ≤ 10 → mínima
       expect(bajada, isNotNull);
-      expect(bajada!.tarifa, 800.0);
+      expect(bajada!.tarifa, 2000);
 
       // Necesitamos nodos abierto para superar $800:
       // 1→15 con regla de extras: subida terminal (sin extra) + bajada suelto (+1)
@@ -237,9 +226,9 @@ void main() {
       tracker2.verificarConPosicion(-36.740, -72.100);
       final bajada2 = manager2.registrarBajada(600);
 
-      // 15 nodos × $58.18 = $872.70 → techo 873 (enteros)
+      // 15 unidades × escala ≈12.89 km >10 → techo 2140
       expect(bajada2, isNotNull);
-      expect(bajada2!.tarifa, 873);
+      expect(bajada2!.tarifa, 2140);
       expect(bajada2.nodosRecorridos, 14);
     });
 
@@ -265,9 +254,9 @@ void main() {
       final bajada = manager.registrarBajada(700);
 
       expect(bajada, isNotNull);
-      // 17 × 58.18 = 989.06 → techo 990; extra = 990 − 800 = 190 (enteros)
-      expect(bajada!.tarifa, 990);
-      expect(bajada.cobroExtra, 190);
+      // 17 unidades × escala ≈14.61 km → techo 2223; extra = 2223 − 2000 = 223
+      expect(bajada!.tarifa, 2223);
+      expect(bajada.cobroExtra, 223);
 
       // 1→20: subida terminal (sin extra) → [1, 21) = 20 nodos × 58.18 = 1163.60
       final tracker2 = LocalNodeTracker();
@@ -285,8 +274,8 @@ void main() {
       final bajada2 = manager2.registrarBajada(701);
 
       expect(bajada2, isNotNull);
-      // 20 × 58.18 = 1163.60 → techo 1164 (enteros)
-      expect(bajada2!.tarifa, 1164);
+      // 20 unidades × escala ≈17.19 km → techo 2347
+      expect(bajada2!.tarifa, 2347);
     });
   });
 
@@ -372,10 +361,10 @@ void main() {
       expect(v1['user_id_pasajero'], 100);
       expect(v1['nodo_check_in'], 1);
       expect(v1['nodo_check_out'], 5);
-      // Viaje corto: cobro extra = 0; lo cobrado en subida = 800; real = 800
+      // Viaje corto: cobro extra = 0; lo cobrado en subida = mínima (2000); real = 2000
       expect(v1['cobro_extra'], 0.0);
-      expect(v1['monto_cobrado_subida'], 800.0);
-      expect(v1['tarifa_real'], 800.0);
+      expect(v1['monto_cobrado_subida'], 2000);
+      expect(v1['tarifa_real'], 2000);
       expect(v1['completado'], true);
 
       final v2 = (batch['viajes'] as List)[1] as Map<String, dynamic>;
@@ -427,8 +416,8 @@ void main() {
 
       // _obtenerTiposNodos normaliza: inicio=6, fin=10
       // Rango [6, 10) = nodos 6,7,8(abierto),9(ciudad)
-      // Tarifa: 3×58.18 + 1×7.27 = 174.54 + 7.27 = 181.81 < 800 → mínima
-      expect(bajada.tarifa, 800.0);
+      // Rango [6, 10) = 3 abierto + 1 ciudad = 3.125 km ≤ 10 → mínima
+      expect(bajada.tarifa, 2000);
     });
   });
 
@@ -440,7 +429,7 @@ void main() {
       // Arrange: simular datos que llegarían del backend
       final tarifasBackend = {
         'precio_tramo': 7.27,
-        'tarifa_minima': 800.0,
+        'tarifa_minima': 2000.0,
         'umbral_tramos_minimos': 10,
         'precio_nodo_abierto': 58.18,
         'precio_nodo_ciudad': 7.27,
@@ -467,7 +456,7 @@ void main() {
 
       // Assert: misma tarifa que con defaults
       expect(bajada, isNotNull);
-      expect(bajada!.tarifa, 800.0); // viaje corto < 800 → mínima
+      expect(bajada!.tarifa, 2000); // viaje corto → mínima (2000)
     });
   });
 
@@ -628,7 +617,7 @@ void main() {
       expect(bajada!.deudaPendiente, isNull);
     });
 
-    test('Viaje largo: cobro extra = real - 800', () {
+    test('Viaje largo: cobro extra = real - mínima (2000)', () {
       final (tracker, manager) = setupLargo();
 
       tracker.verificarConPosicion(-36.600, -72.100);
@@ -637,11 +626,11 @@ void main() {
 
       final bajada = manager.registrarBajada(100, saldoActual: 5000);
 
-      // 9 × 58.18 = 523.62 < 800 → real 800 → cobro extra 0
+      // 9 km ≤ 10 → real = mínima 2000 → cobro extra 0
       expect(bajada, isNotNull);
       expect(bajada!.cobroExtra, 0.0);
-      expect(bajada.tarifa, 800.0);
-      expect(bajada.tarifaCobradaSubida, 800.0);
+      expect(bajada.tarifa, 2000);
+      expect(bajada.tarifaCobradaSubida, 2000);
     });
 
     test('Viaje muy largo: cobro extra positivo y deuda si saldo bajo', () {

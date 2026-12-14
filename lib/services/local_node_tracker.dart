@@ -96,7 +96,7 @@ class LocalNodeTracker {
     }
   }
 
-  /// Calcular distancia entre dos puntos (Haversine简化: usando aproximación)
+  /// Calcular distancia entre dos puntos (aproximación, sin Haversine exacto)
   double _calcularDistancia(double lat1, double lng1, double lat2, double lng2) {
     // Aproximación simple: 1 grado lat ≈ 111km, 1 grado lng ≈ 111km * cos(lat)
     final cosLat = cos(lat1 * pi / 180);

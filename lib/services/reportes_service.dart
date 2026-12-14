@@ -1,7 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:path_provider/path_provider.dart';
+import 'package:file_picker/file_picker.dart';
 import '../config/api_config.dart';
 import 'auth_service.dart';
 
@@ -46,10 +45,14 @@ class ReportesService {
       ).timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200) {
-        final dir = await getApplicationDocumentsDirectory();
-        final file = File('${dir.path}/bipway_reporte_$inicio-$fin.pdf');
-        await file.writeAsBytes(response.bodyBytes);
-        return file.path;
+        // Guardado vía diálogo del sistema (Android 10+): el administrador
+        // elige la carpeta (p. ej. Descargas) sin permisos de almacenamiento.
+        final path = await FilePicker.platform.saveFile(
+          dialogTitle: 'Guardar reporte PDF',
+          fileName: 'bipway_reporte_$inicio-$fin.pdf',
+          bytes: response.bodyBytes,
+        );
+        return path;
       }
       return null;
     } catch (e) {

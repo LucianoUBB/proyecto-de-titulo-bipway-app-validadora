@@ -23,9 +23,10 @@ class ApiConfig {
   //Local (desarrollo)
   //static const String baseUrl = 'http://localhost:5000';
 
-  // SERVIDOR UNIVERSITARIO — puerto asignado 8010 (hostname publico, no IP privada)
-  static const String baseUrl = 'http://parra.chillan.ubiobio.cl:8010';
+  // SERVIDOR UNIVERSITARIO — HTTPS vía proxy (strip /inter-ruta → backend :8010).
+  // Obligatorio con targetSdk alto: Android bloquea HTTP plano (cleartext).
+  static const String baseUrl = 'https://parra.chillan.ubiobio.cl/inter-ruta';
 
   // Clave HMAC-SHA256 para firmar y hashear (debe coincidir con backend y frontend)
-  static const String qrHmacSecret = 'bipway-dev-secret-change-in-production';
+  static const String qrHmacSecret = '94adc3ae1db58faf4ef60e2f7b7617c1025d112861594ece6516b4889f51d094';
 }

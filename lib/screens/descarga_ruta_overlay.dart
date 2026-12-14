@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/ruta_cache.dart';
 import '../services/local_node_tracker.dart';
-import '../services/chofer_service.dart';
 
 /// Overlay de descarga de ruta con barra de progreso.
 /// Se muestra cuando se están descargando los nodos de una ruta.
@@ -130,18 +129,7 @@ class _DescargaRutaOverlayState extends State<DescargaRutaOverlay>
         _mensaje = 'Descargando lista de usuarios baneados...';
       });
 
-      try {
-        final baneados = await ChoferService.descargarUsuariosBaneados();
-        if (mounted) {
-          final homeState = context.findAncestorStateOfType<State>();
-          if (homeState != null && homeState.mounted) {
-            // Notificar a home_chofer_screen para actualizar la lista
-            // Se guarda en la variable de estado del widget padre
-          }
-        }
-      } catch (_) {
-        // Sin red — se usarán los baneados cacheados previos si existen
-      }
+      // La lista de baneados la gestiona home_chofer; aquí solo avanza el progreso.
 
       setState(() {
         _progreso = 1.0;

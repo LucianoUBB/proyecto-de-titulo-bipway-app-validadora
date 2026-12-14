@@ -160,7 +160,7 @@ void main() {
 
       // Assert: defaults son 7.27 (precio nodo ciudad)
       expect(calc.precioTramo, 7.27);
-      expect(calc.tarifaMinima, 800.0);
+      expect(calc.tarifaMinima, 2000.0);
       expect(calc.umbralTramosMinimos, 10);
     });
   });
@@ -175,12 +175,12 @@ void main() {
 
       // Assert
       expect(calc.precioTramo, 7.27);
-      expect(calc.tarifaMinima, 800.0);
+      expect(calc.tarifaMinima, 2000.0);
       expect(calc.umbralTramosMinimos, 10);
       expect(calc.precioNodoAbierto, 58.18);
       expect(calc.precioNodoCiudad, 7.27);
       expect(calc.tarifaTotalRuta, 4800.0);
-      expect(calc.kmTotalRuta, 82.5);
+      expect(calc.kmTotalRuta, 68.1);
     });
 
     test('Defaults calcula correctamente', () {
@@ -217,7 +217,7 @@ void main() {
       expect(json['precio_nodo_abierto'], 58.18);
       expect(json['precio_nodo_ciudad'], 7.27);
       expect(json['tarifa_total_ruta'], 4800.0);
-      expect(json['km_total'], 82.5);
+      expect(json['km_total'], 68.1);
     });
   });
 
@@ -232,30 +232,30 @@ void main() {
     });
 
     test('Lista vacía retorna tarifa mínima', () {
-      expect(calc.calcularDiferenciado([]), 800.0);
+      expect(calc.calcularDiferenciado([]), 2000);
     });
 
     test('Solo nodos ciudad aplica mínima', () {
-      // 5 nodos ciudad × 7.27 = 36.35 < 800
-      expect(calc.calcularDiferenciado(['ciudad', 'ciudad', 'ciudad', 'ciudad', 'ciudad']), 800.0);
+      // 5 nodos ciudad = 0.625 km ≤ 10 → mínima
+      expect(calc.calcularDiferenciado(['ciudad', 'ciudad', 'ciudad', 'ciudad', 'ciudad']), 2000);
     });
 
     test('Nodos mixtos calcula correctamente', () {
-      // 2 ciudad × 7.27 + 2 abierto × 58.18 = 14.54 + 116.36 = 130.90 < 800
+      // 2 ciudad + 2 abierto = 2.25 km ≤ 10 → mínima
       final tarifa = calc.calcularDiferenciado(['ciudad', 'abierto', 'ciudad', 'abierto']);
-      expect(tarifa, 800.0); // aún bajo mínima
+      expect(tarifa, 2000); // aún en el tramo de la mínima
     });
 
     test('Muchos nodos abierto supera mínima', () {
-      // 15 nodos abierto × 58.18 = 872.70 → techo 873 (enteros)
+      // 15 unidades × escala ≈12.89 km >10 → 2000 + 2.89 × 48.19 = 2139.3 → techo 2140
       final tarifa = calc.calcularDiferenciado(List.filled(15, 'abierto'));
-      expect(tarifa, 873);
+      expect(tarifa, 2140);
     });
 
     test('Tipo desconocido usa precio abierto', () {
-      // 15 nodos con tipo desconocido → precio abierto → 873
+      // 15 nodos con tipo desconocido → se tratan como abierto → 2140
       final tarifa = calc.calcularDiferenciado(List.filled(15, 'desconocido'));
-      expect(tarifa, 873);
+      expect(tarifa, 2140);
     });
   });
 
@@ -270,23 +270,23 @@ void main() {
     });
 
     test('0 km retorna tarifa mínima', () {
-      expect(calc.calcularPorDistancia(0), 800.0);
+      expect(calc.calcularPorDistancia(0), 2000.0);
     });
 
     test('Distancia corta aplica mínima', () {
-      // 5 km × (4800/82.5) ≈ 290.91 < 800
-      expect(calc.calcularPorDistancia(5), 800.0);
+      // 5 km ≤ 10 → mínima
+      expect(calc.calcularPorDistancia(5), 2000.0);
     });
 
     test('Distancia larga supera mínima', () {
-      // 20 km × (4800/82.5) ≈ 1163.64 > 800
+      // 20 km reales > 10 → 2000 + 10 × 48.19 ≈ 2481.93
       final tarifa = calc.calcularPorDistancia(20);
-      expect(tarifa, closeTo(1163.64, 0.01));
+      expect(tarifa, closeTo(2481.93, 0.01));
     });
 
     test('Ruta completa ≈ tarifa total', () {
-      // 82.5 km × (4800/82.5) = 4800
-      final tarifa = calc.calcularPorDistancia(82.5);
+      // 68.1 km reales: 2000 + 58.1 × 48.19 = 4800 exacto
+      final tarifa = calc.calcularPorDistancia(68.1);
       expect(tarifa, closeTo(4800.0, 0.01));
     });
   });
@@ -302,18 +302,18 @@ void main() {
     });
 
     test('Viaje corto: real = mínima → cobro extra 0', () {
-      // 3 nodos ciudad = 21.81 → real 800; ya cobró 800
-      final dif = calc.calcularDiferencia(['ciudad', 'ciudad', 'ciudad'], 800.0);
-      expect(dif, 0.0);
+      // 3 nodos ciudad → real = mínima 2000; ya cobró 2000 en subida
+      final dif = calc.calcularDiferencia(['ciudad', 'ciudad', 'ciudad'], 2000.0);
+      expect(dif, 0);
     });
 
-    test('Viaje largo: real > mínima → cobro extra = real - 800', () {
-      // 20 nodos abierto = 20 * 58.18 = 1163.60 → techo 1164 (enteros)
+    test('Viaje largo: real > mínima → cobro extra = real - 2000', () {
+      // 20 unidades × escala ≈17.19 km → 2000 + 7.19 × 48.19 = 2346.3 → techo 2347 (enteros)
       final tipos = List.filled(20, 'abierto');
       final real = calc.calcularDiferenciado(tipos);
-      final dif = calc.calcularDiferencia(tipos, 800.0);
-      expect(real, 1164);
-      expect(dif, real - 800);
+      final dif = calc.calcularDiferencia(tipos, 2000.0);
+      expect(real, 2347);
+      expect(dif, real - 2000);
     });
 
     test('Igual a lo cobrado → 0', () {
@@ -324,12 +324,12 @@ void main() {
     });
 
     test('real < monto ya cobrado → 0 (sin devolución)', () {
-      final dif = calc.calcularDiferencia(['ciudad'], 800.0);
-      expect(dif, 0.0);
+      final dif = calc.calcularDiferencia(['ciudad'], 2500.0);
+      expect(dif, 0);
     });
 
     test('cobroSubida es la tarifa mínima', () {
-      expect(calc.cobroSubida, 800.0);
+      expect(calc.cobroSubida, 2000);
     });
   });
 }

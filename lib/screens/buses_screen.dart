@@ -114,6 +114,7 @@ class _BusesScreenState extends State<BusesScreen> {
                           patente: patenteController.text,
                           pasajeros: pasajeros,
                         );
+                  if (!context.mounted) return;
                   if (data['exito'] == true) {
                     Navigator.pop(context, true);
                   } else {

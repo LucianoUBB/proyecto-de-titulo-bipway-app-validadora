@@ -118,7 +118,6 @@ class _PerfilChoferScreenState extends State<PerfilChoferScreen> {
     final usuario = AuthService.usuario;
     final nombre = usuario?['nombre'] ?? 'Chofer';
     final rut = usuario?['rut'] ?? '';
-    final iniciales = nombre.split(' ').take(2).map((e) => e.isNotEmpty ? e[0] : '').join().toUpperCase();
 
     return Scaffold(
       appBar: AppBar(
@@ -309,7 +308,11 @@ class _PerfilChoferScreenState extends State<PerfilChoferScreen> {
                     context: context,
                     builder: (context) => AlertDialog(
                       title: const Text('Cerrar Sesión'),
-                      content: const Text('¿Estás seguro de cerrar sesión?'),
+                      content: Text(
+                        widget.jornadaActiva
+                            ? 'Tienes una jornada activa. Al cerrar sesión se cerrará tu jornada. ¿Continuar?'
+                            : '¿Estás seguro de cerrar sesión?',
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(context, false),

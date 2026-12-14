@@ -120,18 +120,17 @@ class AuthService {
     try {
       await logout();
       final estado = navigatorKey.currentState;
-      if (estado != null) {
-        ScaffoldMessenger.of(estado.context).showSnackBar(
-          SnackBar(
-            content: Text(_mensajeParaSesion(codigo)),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        await estado.pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-          (route) => false,
-        );
-      }
+      if (estado == null || !estado.mounted) return;
+      ScaffoldMessenger.of(estado.context).showSnackBar(
+        SnackBar(
+          content: Text(_mensajeParaSesion(codigo)),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      await estado.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
     } finally {
       _manejandoSesionExpirada = false;
     }

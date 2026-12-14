@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- ACS ACR1552U IV NFC Reader -->
-    <!-- Vendor ID: 0x072F (1839 decimal) = ACS -->
-    <!-- Product ID: verificar al conectar el dispositivo -->
-    <!-- Usar lsusb o log de UsbManager para confirmar -->
-    <usb-device vendor-id="1839" />
-</resources>

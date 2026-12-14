@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
 import 'auth_service.dart';
@@ -167,8 +168,8 @@ class ChoferService {
         'direccion': direccion,
         'latitud': latitud,
         'longitud': longitud,
-        if (nodo != null) 'nodo': nodo,
-        if (montoCobradoSubida != null) 'monto_cobrado_subida': montoCobradoSubida,
+        'nodo': ?nodo,
+        'monto_cobrado_subida': ?montoCobradoSubida,
       };
       final response = await _authed(http.Request(
         'POST',
@@ -196,9 +197,9 @@ class ChoferService {
         'latitud': latitud,
         'longitud': longitud,
         'bus_id': busId,
-        if (direccion != null) 'direccion': direccion,
-        if (nodo != null) 'nodo': nodo,
-        if (montoCobradoSubida != null) 'monto_cobrado_subida': montoCobradoSubida,
+        'direccion': ?direccion,
+        'nodo': ?nodo,
+        'monto_cobrado_subida': ?montoCobradoSubida,
       };
       final response = await _authed(http.Request(
         'POST',
@@ -283,35 +284,14 @@ class ChoferService {
         if (data['exito'] == true) {
           return data['datos'];
         }
-        print('[ChoferService] API retornó exito=false: ${data['mensaje']}');
+        debugPrint('[ChoferService] API retornó exito=false: ${data['mensaje']}');
       } else {
-        print('[ChoferService] Error HTTP ${response.statusCode}: ${response.body.substring(0, response.body.length.clamp(0, 200))}');
+        debugPrint('[ChoferService] Error HTTP ${response.statusCode}: ${response.body.substring(0, response.body.length.clamp(0, 200))}');
       }
       return null;
     } catch (e) {
-      print('[ChoferService] Excepción en descargarDatosJornada: $e');
+      debugPrint('[ChoferService] Excepción en descargarDatosJornada: $e');
       return null;
-    }
-  }
-
-  static Future<List<int>> descargarUsuariosBaneados() async {
-    try {
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/api/tablet/usuarios-baneados'),
-        headers: AuthService.authHeaders,
-      ).timeout(const Duration(seconds: 10));
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['exito'] == true) {
-          return List<int>.from(
-            (data['baneados'] as List).map((u) => u['id'] as int),
-          );
-        }
-      }
-      return [];
-    } catch (e) {
-      return [];
     }
   }
 
@@ -335,7 +315,7 @@ class ChoferService {
     }
   }
 
-  /// Notificar al backend que un QR/NFC fue escaneado exitosamente
+  /// Notificar al backend que un QR fue escaneado exitosamente
   static Future<void> notificarEscaneo(int userId) async {
     try {
       await http.post(
